@@ -5,17 +5,21 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+const io = new Server(server, {
+    cors: { origin: '*' },
+    transports: ['websocket'],       // Skip polling, direct WebSocket
+    pingInterval: 5000,
+    pingTimeout: 10000,
+    maxHttpBufferSize: 1e5
+});
 
 app.use(express.static(path.join(__dirname, 'public')));
-
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/screen', (req, res) => res.sendFile(path.join(__dirname, 'public', 'screen.html')));
 app.get('/controller', (req, res) => res.sendFile(path.join(__dirname, 'public', 'controller.html')));
 
-// Room management
 const rooms = new Map();
-const PLAYER_COLORS = ['#FF4444', '#4488FF', '#44CC44', '#FFAA00', '#CC44FF', '#44CCCC', '#FF6699', '#88FF44'];
+const PLAYER_COLORS = ['#FF4444','#4488FF','#44CC44','#FFAA00','#CC44FF','#44CCCC','#FF6699','#88FF44'];
 
 function generateRoomCode() {
     let code;
@@ -24,114 +28,82 @@ function generateRoomCode() {
 }
 
 io.on('connection', (socket) => {
-    console.log(`Connected: ${socket.id}`);
-
-    // Screen creates a room
-    socket.on('create-room', (callback) => {
+    socket.on('create-room', (cb) => {
         const code = generateRoomCode();
-        rooms.set(code, {
-            screenId: socket.id,
-            players: [],
-            hostIndex: null,
-            currentGame: null,
-            menuSelection: 0
-        });
+        rooms.set(code, { screenId: socket.id, players: [], hostIndex: null, currentGame: null });
         socket.join(code);
         socket.roomCode = code;
         socket.role = 'screen';
-        console.log(`Room created: ${code}`);
-        callback({ code });
+        cb({ code });
     });
 
-    // Controller joins a room
-    socket.on('join-room', ({ code, playerName }, callback) => {
-        const upperCode = code.toUpperCase();
-        const room = rooms.get(upperCode);
-        if (!room) return callback({ error: 'Oda bulunamadi. Kodu kontrol edin.' });
-        if (room.players.length >= 8) return callback({ error: 'Oda dolu (max 8 oyuncu).' });
+    socket.on('join-room', ({ code, playerName }, cb) => {
+        const room = rooms.get(code);
+        if (!room) return cb({ error: 'Oda bulunamadi.' });
+        if (room.players.length >= 8) return cb({ error: 'Oda dolu.' });
 
         const player = {
             id: socket.id,
-            name: playerName || `Oyuncu ${room.players.length + 1}`,
+            name: playerName || 'Oyuncu ' + (room.players.length + 1),
             color: PLAYER_COLORS[room.players.length],
             index: room.players.length,
             isHost: room.players.length === 0
         };
-
         room.players.push(player);
         if (player.isHost) room.hostIndex = player.index;
 
-        socket.join(upperCode);
-        socket.roomCode = upperCode;
+        socket.join(code);
+        socket.roomCode = code;
         socket.role = 'controller';
         socket.playerIndex = player.index;
 
-        // Notify screen
         io.to(room.screenId).emit('player-joined', { players: room.players });
-
-        // Notify all controllers about updated player list
-        room.players.forEach(p => {
-            io.to(p.id).emit('players-updated', { players: room.players });
-        });
-
-        console.log(`${player.name} joined room ${upperCode}${player.isHost ? ' (HOST)' : ''}`);
-        callback({ success: true, player, currentGame: room.currentGame });
+        room.players.forEach(p => io.to(p.id).emit('players-updated', { players: room.players }));
+        cb({ success: true, player, currentGame: room.currentGame });
     });
 
-    // Host navigates menu
     socket.on('menu-navigate', (data) => {
-        if (!socket.roomCode) return;
         const room = rooms.get(socket.roomCode);
-        if (!room) return;
-        if (socket.playerIndex !== room.hostIndex) return; // Only host
-
+        if (!room || socket.playerIndex !== room.hostIndex) return;
         io.to(room.screenId).emit('menu-navigate', data);
     });
 
-    // Host selects game
-    socket.on('menu-select', (data) => {
-        if (!socket.roomCode) return;
+    socket.on('menu-select', () => {
         const room = rooms.get(socket.roomCode);
-        if (!room) return;
-        if (socket.playerIndex !== room.hostIndex) return;
-
-        io.to(room.screenId).emit('menu-select', data);
+        if (!room || socket.playerIndex !== room.hostIndex) return;
+        io.to(room.screenId).emit('menu-select');
     });
 
-    // Screen confirms game start
     socket.on('start-game', ({ game }) => {
-        if (!socket.roomCode) return;
         const room = rooms.get(socket.roomCode);
         if (!room) return;
         room.currentGame = game;
         io.to(socket.roomCode).emit('game-started', { game });
     });
 
-    // Host exits game from controller
-    socket.on('host-exit-game', () => {
-        if (!socket.roomCode) return;
+    // Use volatile for controller input - drop packets if too many
+    socket.on('controller-input', (data) => {
         const room = rooms.get(socket.roomCode);
         if (!room) return;
-        if (socket.playerIndex !== room.hostIndex) return;
+        io.to(room.screenId).volatile.emit('controller-input', {
+            playerIndex: socket.playerIndex,
+            input: data.input,
+            action: data.action,
+            x: data.x,
+            y: data.y,
+            value: data.value
+        });
+    });
+
+    socket.on('host-exit-game', () => {
+        const room = rooms.get(socket.roomCode);
+        if (!room || socket.playerIndex !== room.hostIndex) return;
         room.currentGame = null;
         io.to(room.screenId).emit('host-exit-game');
         io.to(socket.roomCode).emit('back-to-lobby');
     });
 
-    // Controller sends input
-    socket.on('controller-input', (data) => {
-        if (!socket.roomCode) return;
-        const room = rooms.get(socket.roomCode);
-        if (!room) return;
-        io.to(room.screenId).emit('controller-input', {
-            playerIndex: socket.playerIndex,
-            ...data
-        });
-    });
-
-    // Back to lobby
     socket.on('back-to-lobby', () => {
-        if (!socket.roomCode) return;
         const room = rooms.get(socket.roomCode);
         if (!room) return;
         room.currentGame = null;
@@ -139,35 +111,24 @@ io.on('connection', (socket) => {
     });
 
     socket.on('disconnect', () => {
-        if (!socket.roomCode) return;
         const room = rooms.get(socket.roomCode);
         if (!room) return;
-
         if (socket.role === 'screen') {
             io.to(socket.roomCode).emit('room-closed');
             rooms.delete(socket.roomCode);
-            console.log(`Room ${socket.roomCode} destroyed`);
-        } else if (socket.role === 'controller') {
+        } else {
             const wasHost = socket.playerIndex === room.hostIndex;
             room.players = room.players.filter(p => p.id !== socket.id);
-
-            // Reassign host if needed
             if (wasHost && room.players.length > 0) {
                 room.players[0].isHost = true;
                 room.hostIndex = room.players[0].index;
                 io.to(room.players[0].id).emit('you-are-host');
             }
-
             io.to(room.screenId).emit('player-left', { players: room.players });
-            room.players.forEach(p => {
-                io.to(p.id).emit('players-updated', { players: room.players });
-            });
-            console.log(`Player left room ${socket.roomCode}`);
+            room.players.forEach(p => io.to(p.id).emit('players-updated', { players: room.players }));
         }
     });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-    console.log(`SpaceControl running at http://localhost:${PORT}`);
-});
+server.listen(PORT, () => console.log('SpaceControl running on port ' + PORT));

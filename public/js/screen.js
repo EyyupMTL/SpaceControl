@@ -1,5 +1,5 @@
 // SpaceControl - Screen Logic
-const socket = io();
+const socket = io({ transports: ['websocket'], upgrade: false });
 let roomCode = null;
 let players = [];
 let currentGame = null;
@@ -13,7 +13,12 @@ const GAMES = [
     { id:'snake-battle', name:'Yilan Savasi', emoji:'\u{1F40D}', desc:'3D arenada yilanini buyut! D-pad ile yon degistir.', players:'1-4', genre:'Strateji', minPlayers:1, maxPlayers:4, color1:'#1b4332', color2:'#2d6a4f' },
     { id:'tap-race', name:'Hiz Yarisi', emoji:'\u26A1', desc:'Butona en hizli basan kazanir! 3D yaris pistinde kosu.', players:'2-8', genre:'Parti', minPlayers:2, maxPlayers:8, color1:'#ff6b35', color2:'#d62828' },
     { id:'brick-breaker', name:'Tugla Kirici', emoji:'\u{1F9F1}', desc:'3D tugla duvarini yik! Slider ile pedali kaydir.', players:'1-4', genre:'Arcade', minPlayers:1, maxPlayers:4, color1:'#7209b7', color2:'#3a0ca3' },
-    { id:'sumo-push', name:'Sumo Arena', emoji:'\u{1F93C}', desc:'3D arenada rakiplerini it! Joystick + Dash ile saldir.', players:'2-4', genre:'Dovus', minPlayers:2, maxPlayers:4, color1:'#e63946', color2:'#1d3557' }
+    { id:'sumo-push', name:'Sumo Arena', emoji:'\u{1F93C}', desc:'3D arenada rakiplerini it! Joystick + Dash ile saldir.', players:'2-4', genre:'Dovus', minPlayers:2, maxPlayers:4, color1:'#e63946', color2:'#1d3557' },
+    { id:'tank-battle', name:'Tank Savasi', emoji:'\u{1F3AF}', desc:'3D arenada tank savasi! Joystick ile hareket, ates butonu ile vur.', players:'2-4', genre:'Aksiyon', minPlayers:2, maxPlayers:4, color1:'#2d2d2d', color2:'#4a4a00' },
+    { id:'flappy-race', name:'Flappy Yaris', emoji:'\u{1F426}', desc:'Kanatlarin var ama zor ucuyorsun! Engelleri as, en uzaga git.', players:'2-4', genre:'Arcade', minPlayers:2, maxPlayers:4, color1:'#1a3a5a', color2:'#2a6a4a' },
+    { id:'color-match', name:'Renk Eslestir', emoji:'\u{1F3A8}', desc:'Dogru rengi en hizli sec! Hizli refleks, yuksek puan.', players:'1-8', genre:'Parti', minPlayers:1, maxPlayers:8, color1:'#aa2244', color2:'#2244aa' },
+    { id:'bomberman', name:'Bomberman', emoji:'\u{1F4A3}', desc:'Bomba birak, dusman yok et! Klasik bomberman 3D.', players:'2-4', genre:'Strateji', minPlayers:2, maxPlayers:4, color1:'#4a3a00', color2:'#2a4a2a' },
+    { id:'aim-trainer', name:'Nisanci', emoji:'\u{1F52B}', desc:'Hedefleri vur! Joystick ile nisan al, ates butonu ile pat!', players:'1-4', genre:'Beceri', minPlayers:1, maxPlayers:4, color1:'#1a1a3a', color2:'#3a1a1a' }
 ];
 
 // DOM
@@ -176,7 +181,12 @@ function startGameSession(game) {
         'snake-battle': window.SnakeBattleGame3D,
         'tap-race': window.TapRaceGame3D,
         'brick-breaker': window.BrickBreakerGame3D,
-        'sumo-push': window.SumoPushGame3D
+        'sumo-push': window.SumoPushGame3D,
+        'tank-battle': window.TankBattleGame3D,
+        'flappy-race': window.FlappyRaceGame3D,
+        'color-match': window.ColorMatchGame3D,
+        'bomberman': window.BombermanGame3D,
+        'aim-trainer': window.AimTrainerGame3D
     };
 
     var GameClass = GameClasses[game.id];

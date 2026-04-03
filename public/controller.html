@@ -196,6 +196,101 @@
         </div>
     </div>
 
+    <!-- Tank Battle: Joystick + Fire -->
+    <div id="gp-tank-battle" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Tank Savasi</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout">
+            <div class="ctrl-gp-left">
+                <div class="joystick-zone" id="joy-tank-battle">
+                    <div class="joystick-base"><div class="joystick-stick"></div></div>
+                    <span class="joystick-label">HAREKET</span>
+                </div>
+            </div>
+            <div class="ctrl-gp-right">
+                <button class="ctrl-big-btn boost-btn" data-input="a" style="background:linear-gradient(135deg,#cc8800,#ff4400);">&#128165; ATES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flappy Race: Big tap -->
+    <div id="gp-flappy-race" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Flappy Yaris</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout" style="justify-content:center;align-items:center;">
+            <button class="ctrl-mega-btn" data-input="a" style="background:linear-gradient(135deg,#2a6a4a,#1a3a5a);">
+                <span class="mega-icon">&#128038;</span>
+                <span class="mega-text">UC!</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Color Match: Quiz buttons -->
+    <div id="gp-color-match" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Renk Eslestir</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout">
+            <div class="ctrl-quiz-btns">
+                <button class="ctrl-quiz-btn ctrl-qa" data-input="quiz-a">KIRMIZI</button>
+                <button class="ctrl-quiz-btn ctrl-qb" data-input="quiz-b">MAVI</button>
+                <button class="ctrl-quiz-btn ctrl-qc" data-input="quiz-c">SARI</button>
+                <button class="ctrl-quiz-btn ctrl-qd" data-input="quiz-d">YESIL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bomberman: D-Pad + Bomb -->
+    <div id="gp-bomberman" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Bomberman</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout">
+            <div class="ctrl-gp-left">
+                <div class="ctrl-dpad ctrl-dpad-big">
+                    <button class="ctrl-dpad-btn ctrl-dpad-up" data-input="up">&#9650;</button>
+                    <button class="ctrl-dpad-btn ctrl-dpad-left" data-input="left">&#9664;</button>
+                    <div class="ctrl-dpad-center"></div>
+                    <button class="ctrl-dpad-btn ctrl-dpad-right" data-input="right">&#9654;</button>
+                    <button class="ctrl-dpad-btn ctrl-dpad-down" data-input="down">&#9660;</button>
+                </div>
+            </div>
+            <div class="ctrl-gp-right">
+                <button class="ctrl-big-btn dash-btn" data-input="a" style="background:linear-gradient(135deg,#884400,#cc6600);">&#128163; BOMBA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aim Trainer: Joystick + Fire -->
+    <div id="gp-aim-trainer" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Nisanci</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout">
+            <div class="ctrl-gp-left">
+                <div class="joystick-zone" id="joy-aim-trainer">
+                    <div class="joystick-base"><div class="joystick-stick"></div></div>
+                    <span class="joystick-label">NISAN</span>
+                </div>
+            </div>
+            <div class="ctrl-gp-right">
+                <button class="ctrl-big-btn boost-btn" data-input="a" style="background:linear-gradient(135deg,#cc2222,#ff0000);box-shadow:0 0 25px rgba(255,0,0,.3);">&#128373; ATES</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Room Closed -->
     <div id="closedScreen" class="ctrl-closed" style="display:none;">
         <h2>Baglanti Kesildi</h2>

@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     // BURAYA DEPLOY EDILEN SUNUCU ADRESINI YAZ
     // Ornek: "https://spacecontrol-xxxx.onrender.com"
     // Bos birakirsan kullanicidan ister
-    private static final String DEFAULT_SERVER = "";
+    private static final String DEFAULT_SERVER = "https://spacecontrol.onrender.com";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
