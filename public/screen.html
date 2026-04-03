@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpaceControl - Ana Ekran</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="screen-page">
+    <!-- Animated Background -->
+    <div class="ps-bg">
+        <div class="ps-gradient"></div>
+        <div class="ps-particles" id="psBgParticles"></div>
+        <div class="ps-waves">
+            <div class="ps-wave ps-wave-1"></div>
+            <div class="ps-wave ps-wave-2"></div>
+            <div class="ps-wave ps-wave-3"></div>
+        </div>
+    </div>
+
+    <!-- Waiting for players -->
+    <div id="waitingOverlay" class="ps-waiting-overlay">
+        <div class="ps-waiting-content">
+            <div class="ps-logo-big">
+                <span class="ps-logo-icon">&#127918;</span>
+                <span>Space<span class="accent">Control</span></span>
+            </div>
+            <div class="ps-room-code-wrap">
+                <p class="ps-room-label">ODA KODU</p>
+                <div class="ps-room-code" id="roomCodeBig">...</div>
+            </div>
+            <p class="ps-connect-hint">Telefondan <strong id="serverUrl"></strong> adresine git ve bu kodu gir</p>
+            <div class="ps-waiting-dots"><span></span><span></span><span></span></div>
+            <p class="ps-waiting-text">Oyuncu bekleniyor...</p>
+        </div>
+    </div>
+
+    <!-- Main PS-style UI -->
+    <div id="mainUI" class="ps-main-ui" style="display:none;">
+        <div class="ps-topbar">
+            <div class="ps-topbar-left">
+                <span class="ps-logo-small">&#127918; Space<span class="accent">Control</span></span>
+            </div>
+            <div class="ps-topbar-center">
+                <span class="ps-room-badge">ODA: <strong id="roomCodeSmall"></strong></span>
+            </div>
+            <div class="ps-topbar-right">
+                <div class="ps-players-bar" id="playersBar"></div>
+            </div>
+        </div>
+        <div class="ps-carousel-section">
+            <div class="ps-carousel-title"><h2>Oyunlar</h2></div>
+            <div class="ps-carousel" id="gameCarousel"></div>
+        </div>
+        <div class="ps-game-info">
+            <div class="ps-game-info-left">
+                <h1 id="selectedGameTitle" class="ps-game-title">Oyun Sec</h1>
+                <p id="selectedGameDesc" class="ps-game-desc"></p>
+                <div class="ps-game-meta">
+                    <span class="ps-meta-players" id="selectedGamePlayers"></span>
+                    <span class="ps-meta-genre" id="selectedGameGenre"></span>
+                </div>
+            </div>
+            <div class="ps-game-info-right">
+                <div class="ps-start-prompt" id="startPrompt"></div>
+            </div>
+        </div>
+        <div class="ps-bottom-bar">
+            <div class="ps-controls-hint">
+                <span>&#9664; &#9654; Gezin</span>
+                <span>A Sec</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="gameContainer" class="game-container" style="display:none;">
+        <div id="gameMount"></div>
+        <canvas id="gameOverlay" style="position:absolute;top:0;left:0;pointer-events:none;z-index:2;"></canvas>
+        <div class="game-hud">
+            <div class="hud-left">
+                <span class="ps-logo-small">&#127918; Space<span class="accent">Control</span></span>
+            </div>
+            <div class="hud-center" id="gameTitle"></div>
+            <div class="hud-right">
+                <button class="btn btn-small btn-exit" id="exitGame">&#9664; Lobiye Don</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/games/space-race.js"></script>
+    <script src="/js/games/pong.js"></script>
+    <script src="/js/games/quiz.js"></script>
+    <script src="/js/games/snake-battle.js"></script>
+    <script src="/js/games/tap-race.js"></script>
+    <script src="/js/games/brick-breaker.js"></script>
+    <script src="/js/games/sumo-push.js"></script>
+    <script src="/js/screen.js"></script>
+</body>
+</html>

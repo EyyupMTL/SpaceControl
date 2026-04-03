@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>SpaceControl - Kontrolcu</title>
+    <meta name="theme-color" content="#00d4ff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/icon-192.svg">
+    <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="controller-page">
+    <!-- Join Screen -->
+    <div id="joinScreen" class="ctrl-join">
+        <div class="ctrl-join-inner">
+            <div class="ctrl-logo"><span>&#127918;</span><span>Space<span class="accent">Control</span></span></div>
+            <div class="ctrl-form">
+                <h2>Odaya Katil</h2>
+                <div class="ctrl-input-group">
+                    <label>ODA KODU</label>
+                    <input type="text" id="roomCodeInput" maxlength="6" placeholder="123456" autocomplete="off" autocorrect="off" inputmode="numeric">
+                </div>
+                <div class="ctrl-input-group">
+                    <label>OYUNCU ADIN</label>
+                    <input type="text" id="playerNameInput" maxlength="12" placeholder="Ismin..." autocomplete="off">
+                </div>
+                <button class="ctrl-btn ctrl-btn-primary" id="joinBtn">BAGLAN</button>
+                <p class="ctrl-error" id="errorMsg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Host Lobby -->
+    <div id="hostLobby" class="ctrl-host-lobby" style="display:none;">
+        <div class="ctrl-host-header">
+            <div class="ctrl-player-badge" id="hostBadge"><span class="ctrl-crown">&#128081;</span><span id="hostName"></span></div>
+            <span class="ctrl-host-label">HOST</span>
+        </div>
+        <div class="ctrl-host-nav">
+            <p class="ctrl-nav-hint">Oyun sec ve baslat</p>
+            <div class="ctrl-nav-buttons">
+                <button class="ctrl-nav-btn ctrl-nav-left" id="navLeft">&#9664;</button>
+                <button class="ctrl-nav-btn ctrl-nav-select" id="navSelect">&#9654; BASLAT</button>
+                <button class="ctrl-nav-btn ctrl-nav-right" id="navRight">&#9654;</button>
+            </div>
+        </div>
+        <div class="ctrl-connected-info">
+            <p>Oda: <strong id="hostRoom"></strong></p>
+            <div class="ctrl-player-list" id="hostPlayerList"></div>
+        </div>
+    </div>
+
+    <!-- Guest Waiting -->
+    <div id="guestWaiting" class="ctrl-guest-waiting" style="display:none;">
+        <div class="ctrl-guest-inner">
+            <div class="ctrl-player-badge" id="guestBadge"><span id="guestName"></span></div>
+            <div class="ctrl-spinner"></div>
+            <p>Host oyun secimini bekliyor...</p>
+            <p class="ctrl-small">Oda: <strong id="guestRoom"></strong></p>
+            <div class="ctrl-player-list" id="guestPlayerList"></div>
+        </div>
+    </div>
+
+    <!-- ==================== GAMEPAD LAYOUTS ==================== -->
+
+    <!-- Space Race: Joystick + Boost -->
+    <div id="gp-space-race" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Space Race</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout">
+            <div class="ctrl-gp-left">
+                <div class="joystick-zone" id="joy-space-race">
+                    <div class="joystick-base">
+                        <div class="joystick-stick"></div>
+                    </div>
+                    <span class="joystick-label">YONETIM</span>
+                </div>
+            </div>
+            <div class="ctrl-gp-right">
+                <button class="ctrl-big-btn boost-btn" data-input="a">&#128293; BOOST</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pong: Vertical Slider -->
+    <div id="gp-pong" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Pong Savaslari</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout" style="justify-content:center;">
+            <div class="pong-slider-zone" id="pong-slider">
+                <div class="pong-slider-track">
+                    <div class="pong-slider-thumb"></div>
+                </div>
+                <span class="joystick-label">YUKARI / ASAGI KAYDIR</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz: 4 Buttons -->
+    <div id="gp-quiz" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Quiz Arena</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout">
+            <div class="ctrl-quiz-btns">
+                <button class="ctrl-quiz-btn ctrl-qa" data-input="quiz-a">A</button>
+                <button class="ctrl-quiz-btn ctrl-qb" data-input="quiz-b">B</button>
+                <button class="ctrl-quiz-btn ctrl-qc" data-input="quiz-c">C</button>
+                <button class="ctrl-quiz-btn ctrl-qd" data-input="quiz-d">D</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Snake: D-Pad only -->
+    <div id="gp-snake-battle" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Yilan Savasi</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout" style="justify-content:center;">
+            <div class="ctrl-dpad ctrl-dpad-big">
+                <button class="ctrl-dpad-btn ctrl-dpad-up" data-input="up">&#9650;</button>
+                <button class="ctrl-dpad-btn ctrl-dpad-left" data-input="left">&#9664;</button>
+                <div class="ctrl-dpad-center"></div>
+                <button class="ctrl-dpad-btn ctrl-dpad-right" data-input="right">&#9654;</button>
+                <button class="ctrl-dpad-btn ctrl-dpad-down" data-input="down">&#9660;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tap Race: Big tap button -->
+    <div id="gp-tap-race" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Hiz Yarisi</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout" style="justify-content:center; align-items:center;">
+            <button class="ctrl-mega-btn tap-btn" data-input="a">
+                <span class="mega-icon">&#9889;</span>
+                <span class="mega-text">BAS!</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Brick Breaker: Horizontal joystick -->
+    <div id="gp-brick-breaker" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Tugla Kirici</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout" style="justify-content:center;">
+            <div class="horizontal-slider-zone" id="brick-slider">
+                <div class="horizontal-slider-track">
+                    <div class="horizontal-slider-thumb"></div>
+                </div>
+                <span class="joystick-label">SOLA / SAGA KAYDIR</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sumo: Joystick + Dash -->
+    <div id="gp-sumo-push" class="ctrl-gamepad" style="display:none;">
+        <div class="ctrl-gp-header">
+            <span class="ctrl-gp-indicator"></span>
+            <span class="ctrl-gp-game">Sumo Arena</span>
+            <button class="ctrl-exit-btn host-only" onclick="hostExitGame()">&#10005; CIK</button>
+        </div>
+        <div class="ctrl-gp-layout">
+            <div class="ctrl-gp-left">
+                <div class="joystick-zone" id="joy-sumo">
+                    <div class="joystick-base">
+                        <div class="joystick-stick"></div>
+                    </div>
+                    <span class="joystick-label">HAREKET</span>
+                </div>
+            </div>
+            <div class="ctrl-gp-right">
+                <button class="ctrl-big-btn dash-btn" data-input="a">&#128165; DASH</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Closed -->
+    <div id="closedScreen" class="ctrl-closed" style="display:none;">
+        <h2>Baglanti Kesildi</h2>
+        <p>Ana ekran kapatildi.</p>
+        <button class="ctrl-btn ctrl-btn-primary" onclick="location.reload()">Tekrar Baglan</button>
+    </div>
+
+    <script src="/js/controller.js"></script>
+</body>
+</html>
